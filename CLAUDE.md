@@ -111,6 +111,11 @@ the support behind any line.
 - Artist comes from the file's Artist column, else the known client's artist, else the optional Artist box.
 - Recs Claude builds for Colin put **Artist as the 2nd column** (Client Name | Artist | Commission Type | Source | Statement Year | Statement Month | Deposit Date | Show Date | Memo/Description | Amount | Rate | Commission | Support, the same order as the Google Sheet tabs; ledgers add Check # | Check Date | Payment Amount | Balance Due before Support). **Show Date** (the performance date, for Touring lines; blank otherwise) sits right after Deposit Date and is part of every rec from now on.
 - Year-to-date LEDGERS (with PAYMENT RECEIVED rows, e.g. Kash's May/June YTD statements) restate lines that are already in the tracker, so they must not be imported as-is; the importer warns when it sees payment rows. Import only the new months.
+- **When someone sends Claude commission PDFs in chat** (how Colin worked; same for Carmela): follow `commission-rec-spec.md` (PDF types, styling, rate rules) with the 13-column layout above.
+  1. Check the tracker tab first (Google Sheets connector) for the last row and lines already entered, so nothing is doubled.
+  2. One Excel per artist/company, saved to `~/Downloads`, named like `Corey Smith - Oct 2026 rec.xlsx`; Commission `=J*K`, Total row; the total must tie to the PDF's printed total (hardcode a line's commission when rounding would drift a cent).
+  3. Rates: `web/lib/pdfRec/rates.ts` and the PDF's printed rate (the PDF wins; flag differences). Show Date only for Touring lines; guessed show dates must be called out for confirmation.
+  4. If asked to add them to the database: a flagged `seedLines` seed in `web/lib/db.ts` (e.g. `recs_oct_2026_11_30` / `web/lib/seed/recs_oct_2026.json`), append to `data/revenue_lines.csv`, then typecheck, commit, push, deploy. Then remind the user to paste the rec into the tracker at the rows used.
 
 ## PDF to Excel rec (OPTIONAL, off by default: it only appears once ANTHROPIC_API_KEY is set; costs a few cents per PDF) (Add data > From a PDF; `web/lib/pdfRec/`)
 - Finance uploads a commission PDF (see `commission-rec-spec.md` for the PDF types and the Excel formats). The server sends it to the Claude API
