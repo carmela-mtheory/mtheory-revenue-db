@@ -86,6 +86,25 @@ async function ensureManagers(db: Db) {
     await seedLines(db, 'sheet_refresh_2026_11_17', seedRefresh1117.csv, true);   // 17 Nov refresh: new Grey Slate 2026 rows 103-134 (32) and Sarepta 2026 rows 136-196 (61)
     // 30 Nov 2026: Corey Smith October recs (Corey Smith rows 20-29) and 21 Pilots / Tyler Joseph Music Sep-Oct (TOP Financials rows 76-82). Rows already there are left alone.
     await seedLines(db, 'recs_oct_2026_11_30', seedRecsOct.csv);
+    // 1 Dec 2026: in the sheet the Corey Smith October lines are rows 19-28, but they went into the live database as rows 20-29.
+    // Move each line up one row (lowest first, so row numbers never collide and every line keeps its line_id), add the sheet's
+    // 11/24/2026 deposit date and point the Tracker link at the right row. Runs once; only when row 19 is empty and row 29 is the
+    // October MLC line. A database built from the corrected seed already has rows 19-28 and is just flagged.
+    if (!(await db.run(`select 1 from seed_flags where name = 'corey_oct_rows_2026_12_01'`)).rows.length) {
+      const co = `(select manager_id from managers where name = 'Corey Smith')`;
+      const at = async (row: number, extra = '') => (await db.run(`select 1 from revenue_lines where tracker_year = 2026 and manager_id = ${co} and source_row = ${row} ${extra}`)).rows.length > 0;
+      if (await at(19, `and amount = 191.33 and source = 'SoundExchange'`) && !(await at(29)))
+        await db.run(`insert into seed_flags values ('corey_oct_rows_2026_12_01') on conflict do nothing`);
+      else if (!(await at(19)) && await at(29, `and amount = 1159.79`))
+        await db.tx(async run => {
+          for (let r = 20; r <= 29; r++)
+            await run(`update revenue_lines set source_row = $1, deposit_date = coalesce(deposit_date, '2026-11-24'),
+                         sheet_url = regexp_replace(sheet_url, 'range=A[0-9]+$', $3)
+                       where tracker_year = 2026 and manager_id = ${co} and source_row = $2`, [r - 1, r, `range=A${r - 1}`]);
+          await run(`insert into seed_flags values ('corey_oct_rows_2026_12_01') on conflict do nothing`);
+        });
+      else console.error('corey_oct_rows_2026_12_01: Corey Smith 2026 rows 19/29 not as expected; nothing changed');
+    }
     // 4 Nov 2026: 2026 deposits (MT MS 2026 Income tracking) with no line in the trackers: commission type/source 'Unsupported', dated by the payment. Rows 9001+ so they never collide with sheet rows.
     await seedLines(db, 'unsupported_2026_11_04', seedUnsupported.csv);
     // 4 Nov 2026: $30K of Jo Dee retainers were netted against the 9/22 commission payment, so her September total is lowered by 30K.
