@@ -2,7 +2,7 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#161615; --fg:#ecebe6; --muted:#9a9a93; --line:#2e2e2b; --card:#1f1f1d; --accent:#7fc4ae; --on-accent:#111; } }
 :root[data-theme="dark"] { --bg:#161615; --fg:#ecebe6; --muted:#9a9a93; --line:#2e2e2b; --card:#1f1f1d; --accent:#7fc4ae; --on-accent:#111; }
 * { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, -apple-system, sans-serif; }
+body { margin:0; background:#cfe3ff; /* TEST: blue background, setup check */ color:var(--fg); font:14px/1.45 system-ui, -apple-system, sans-serif; }
 a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
 header.top { display:flex; align-items:baseline; gap:16px; padding:14px 24px; border-bottom:1px solid var(--line); background:var(--card); }
 header.top h1 { font-size:16px; margin:0; } header.top a.brand { color:var(--fg); }
