@@ -116,6 +116,11 @@ the support behind any line.
   2. One Excel per artist/company, saved to `~/Downloads`, named like `Corey Smith - Oct 2026 rec.xlsx`; Commission `=J*K`, Total row; the total must tie to the PDF's printed total (hardcode a line's commission when rounding would drift a cent).
   3. Rates: `web/lib/pdfRec/rates.ts` and the PDF's printed rate (the PDF wins; flag differences). Show Date only for Touring lines; guessed show dates must be called out for confirmation.
   4. If asked to add them to the database: a flagged `seedLines` seed in `web/lib/db.ts` (e.g. `recs_oct_2026_11_30` / `web/lib/seed/recs_oct_2026.json`), append to `data/revenue_lines.csv`, then typecheck, commit, push, deploy. Then remind the user to paste the rec into the tracker at the rows used.
+  5. **File everything in Google Drive** (Carmela, 3 Dec 2026): save every statement (PDF or Excel) the user sends, and the rec built from it, into that artist's folder under
+     **"mtheory statements"** (Drive folder `1RAzb2NQhace6CT-ja-lOEQnMrEpDXdMi`, Finance Mtheory account), using the Drive connector's `create_file` (upload the file as-is, no conversion to Google format).
+     Subfolders are named exactly like the database artist (25 active artists, created 3 Dec 2026, e.g. `21 Pilots`, `Corey Smith`); find the subfolder by name, and create it if a new artist has none.
+     Name files `<Artist> - <Mon YYYY> - <payer/short description>.<ext>` (e.g. `Corey Smith - Oct 2026 - UR statement.pdf`, `Corey Smith - Oct 2026 rec.xlsx`) and tell the user that name for the tracker's Support column.
+     Never change sharing or permissions on these folders or files (team rule); files simply inherit the folder's access.
 
 ## PDF to Excel rec (OPTIONAL, off by default: it only appears once ANTHROPIC_API_KEY is set; costs a few cents per PDF) (Add data > From a PDF; `web/lib/pdfRec/`)
 - Finance uploads a commission PDF (see `commission-rec-spec.md` for the PDF types and the Excel formats). The server sends it to the Claude API
