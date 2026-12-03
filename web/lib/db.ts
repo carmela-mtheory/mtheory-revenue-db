@@ -13,6 +13,7 @@ import seedRefreshC from './seed/sheet_refresh_2026_11c.json';
 import seedRefreshD from './seed/sheet_refresh_2026_11d.json';
 import seedRefresh1117 from './seed/sheet_refresh_2026_11_17.json';
 import seedRecsOct from './seed/recs_oct_2026.json';
+import seedRefresh1203 from './seed/sheet_refresh_2026_12_03.json';
 import seedUnsupported from './seed/unsupported_2026.json';
 import seedJoDeeAdj from './seed/jodee_adjustment.json';
 import seedGreySlateFix from './seed/greyslate_fix.json';
@@ -105,6 +106,9 @@ async function ensureManagers(db: Db) {
         });
       else console.error('corey_oct_rows_2026_12_01: Corey Smith 2026 rows 19/29 not as expected; nothing changed');
     }
+    // 3 Dec 2026 refresh from the 2026 tracker: TOP Financials rows 76-82 get the sheet's 11/10/2026 deposit date; Corey Smith rows 19-28 get the
+    // sheet's support file names. Must run after the Corey Smith row move above (it matches on rows 19-28).
+    await seedLines(db, 'sheet_refresh_2026_12_03', seedRefresh1203.csv, true);
     // 4 Nov 2026: 2026 deposits (MT MS 2026 Income tracking) with no line in the trackers: commission type/source 'Unsupported', dated by the payment. Rows 9001+ so they never collide with sheet rows.
     await seedLines(db, 'unsupported_2026_11_04', seedUnsupported.csv);
     // 4 Nov 2026: $30K of Jo Dee retainers were netted against the 9/22 commission payment, so her September total is lowered by 30K.
